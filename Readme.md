@@ -101,7 +101,7 @@ Make sure the following tools are installed before building the project.
 
 ### 1. Rust and Cargo
 
-The project uses Rust Edition 2021.
+The project uses Rust Edition 2024, which requires Rust 1.85.0 or newer.
 
 Install Rust using [rustup](https://rustup.rs/).
 

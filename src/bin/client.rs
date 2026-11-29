@@ -40,19 +40,20 @@ async fn send_and_receive(
 fn build_msg(
     mti: &str,
     proc_code: &str,
-    amount_cents: Option<u64>,
+    amount_kurus: Option<u64>,
     stan: &str,
     rrn: &str,
     terminal_id: &str,
 ) -> Iso8583Message {
     let mut msg = Iso8583Message::new(mti);
     msg.set_field(3, proc_code);
-    if let Some(cents) = amount_cents {
-        msg.set_field(4, format!("{:012}", cents));
+    if let Some(kurus) = amount_kurus {
+        msg.set_field(4, format!("{:012}", kurus));
     }
     msg.set_field(11, stan);
     msg.set_field(37, rrn);
     msg.set_field(41, terminal_id);
+    msg.set_field(49, "949"); // ISO 4217 numeric currency code for TRY/TL
     msg
 }
 
@@ -76,7 +77,7 @@ async fn main() -> io::Result<()> {
             build_msg(
                 "0200",
                 "011000",
-                Some(200), // 200 TL Cash Withdrawal
+                Some(20000), // 200.00 TL cash withdrawal
                 "000003",
                 "000000000003",
                 "ATM00001",
@@ -87,7 +88,7 @@ async fn main() -> io::Result<()> {
             build_msg(
                 "0200",
                 "212000",
-                Some(500), // 500 TL deposit into checking
+                Some(50000), // 500.00 TL deposit into checking
                 "000004",
                 "000000000004",
                 "ATM00001",
@@ -98,7 +99,7 @@ async fn main() -> io::Result<()> {
             build_msg(
                 "0200",
                 "401020",
-                Some(150), // 150 TL transfer savings -> checking
+                Some(15000), // 150.00 TL transfer savings -> checking
                 "000005",
                 "000000000005",
                 "ATM00001",

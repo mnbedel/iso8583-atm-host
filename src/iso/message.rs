@@ -106,6 +106,9 @@ impl Iso8583Message {
                 39 => {
                     buf.extend_from_slice(&pad_or_trim_ascii(val, 2, '0').into_bytes());
                 }
+                49 => {
+                    buf.extend_from_slice(&pad_or_trim_ascii(val, 3, '0').into_bytes());
+                }
                 41 => {
                     buf.extend_from_slice(&pad_or_trim_ascii(val, 8, ' ').into_bytes());
                 }
@@ -148,6 +151,10 @@ impl Iso8583Message {
                 }
                 39 => {
                     let s = take_fixed(data, &mut cursor, 2)?;
+                    msg.set_field(field, s);
+                }
+                49 => {
+                    let s = take_fixed(data, &mut cursor, 3)?;
                     msg.set_field(field, s);
                 }
                 41 => {
@@ -243,7 +250,7 @@ mod tests {
         orig.set_field(11, "654321");
         orig.set_field(37, "000000000001");
         orig.set_field(41, "ATM09");
-        orig.set_field(49, "840"); // Falls back to LLVAR in skeleton codec
+        orig.set_field(49, "949"); // ISO 4217 numeric currency code for TRY/TL
 
         let wire = orig.to_wire_bytes().expect("wire encode should succeed");
         let decoded = Iso8583Message::from_wire_bytes(&wire).expect("wire decode should succeed");
@@ -254,7 +261,7 @@ mod tests {
         assert_eq!(decoded.get_field(11), Some("654321"));
         assert_eq!(decoded.get_field(37), Some("000000000001"));
         assert_eq!(decoded.get_field(41), Some("ATM09"));
-        assert_eq!(decoded.get_field(49), Some("840"));
+        assert_eq!(decoded.get_field(49), Some("949"));
         assert_eq!(
             decoded.processing_code().unwrap().tx_type,
             TransactionType::CashWithdrawal

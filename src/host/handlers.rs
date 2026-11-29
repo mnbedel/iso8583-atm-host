@@ -77,32 +77,32 @@ impl AtmHost {
         let Some(proc) = req.processing_code() else {
             return "12";
         };
-        let amount_cents: u64 = req.get_field(4).unwrap_or("0").parse().unwrap_or(0);
+        let amount_kurus: u64 = req.get_field(4).unwrap_or("0").parse().unwrap_or(0);
 
-        if proc.tx_type.requires_amount() && amount_cents == 0 {
+        if proc.tx_type.requires_amount() && amount_kurus == 0 {
             return "13"; // Invalid amount
         }
 
         match proc.tx_type {
-            TransactionType::Purchase => self.handle_purchase(&proc, amount_cents).await,
+            TransactionType::Purchase => self.handle_purchase(&proc, amount_kurus).await,
             TransactionType::CashWithdrawal => {
-                self.handle_cash_withdrawal(&proc, amount_cents, resp).await
+                self.handle_cash_withdrawal(&proc, amount_kurus, resp).await
             }
             TransactionType::PurchaseWithCashback => {
-                self.handle_purchase_with_cashback(&proc, amount_cents, resp)
+                self.handle_purchase_with_cashback(&proc, amount_kurus, resp)
                     .await
             }
-            TransactionType::Refund => self.handle_refund(&proc, amount_cents, resp).await,
-            TransactionType::Deposit => self.handle_deposit(&proc, amount_cents, resp).await,
+            TransactionType::Refund => self.handle_refund(&proc, amount_kurus, resp).await,
+            TransactionType::Deposit => self.handle_deposit(&proc, amount_kurus, resp).await,
             TransactionType::AvailableFundsInquiry => {
                 self.handle_available_funds_inquiry(&proc, resp).await
             }
             TransactionType::BalanceInquiry => self.handle_balance_inquiry(&proc, resp).await,
             TransactionType::MiniStatement => self.handle_mini_statement(&proc, resp).await,
             TransactionType::FundsTransfer => {
-                self.handle_funds_transfer(&proc, amount_cents, resp).await
+                self.handle_funds_transfer(&proc, amount_kurus, resp).await
             }
-            TransactionType::Payment => self.handle_payment(&proc, amount_cents, resp).await,
+            TransactionType::Payment => self.handle_payment(&proc, amount_kurus, resp).await,
             TransactionType::PinChange => self.handle_pin_change(&proc, req).await,
             TransactionType::PinUnblock => self.handle_pin_unblock(&proc, req).await,
             TransactionType::Unknown(_) => "12",
@@ -117,7 +117,7 @@ impl AtmHost {
         let Some(proc) = req.processing_code() else {
             return "12";
         };
-        let amount_cents: u64 = req.get_field(4).unwrap_or("0").parse().unwrap_or(0);
+        let amount_kurus: u64 = req.get_field(4).unwrap_or("0").parse().unwrap_or(0);
         match proc.tx_type {
             TransactionType::Purchase
             | TransactionType::CashWithdrawal
@@ -126,7 +126,7 @@ impl AtmHost {
             | TransactionType::Deposit
             | TransactionType::FundsTransfer
             | TransactionType::Payment => {
-                let _ = amount_cents;
+                let _ = amount_kurus;
                 resp.set_field(54, "000000000000");
                 "00"
             }
@@ -139,14 +139,14 @@ impl AtmHost {
         "00"
     }
 
-    async fn handle_purchase(&self, _proc: &ProcessingCode, _amount_cents: u64) -> &'static str {
+    async fn handle_purchase(&self, _proc: &ProcessingCode, _amount_kurus: u64) -> &'static str {
         "00"
     }
 
     async fn handle_cash_withdrawal(
         &self,
         _proc: &ProcessingCode,
-        _amount_cents: u64,
+        _amount_kurus: u64,
         resp: &mut Iso8583Message,
     ) -> &'static str {
         resp.set_field(54, "000000000000");
@@ -156,7 +156,7 @@ impl AtmHost {
     async fn handle_purchase_with_cashback(
         &self,
         _proc: &ProcessingCode,
-        _amount_cents: u64,
+        _amount_kurus: u64,
         resp: &mut Iso8583Message,
     ) -> &'static str {
         resp.set_field(54, "000000000000");
@@ -166,7 +166,7 @@ impl AtmHost {
     async fn handle_refund(
         &self,
         _proc: &ProcessingCode,
-        _amount_cents: u64,
+        _amount_kurus: u64,
         resp: &mut Iso8583Message,
     ) -> &'static str {
         resp.set_field(54, "000000000000");
@@ -176,7 +176,7 @@ impl AtmHost {
     async fn handle_deposit(
         &self,
         _proc: &ProcessingCode,
-        _amount_cents: u64,
+        _amount_kurus: u64,
         resp: &mut Iso8583Message,
     ) -> &'static str {
         resp.set_field(54, "000000000000");
@@ -213,7 +213,7 @@ impl AtmHost {
     async fn handle_funds_transfer(
         &self,
         _proc: &ProcessingCode,
-        _amount_cents: u64,
+        _amount_kurus: u64,
         resp: &mut Iso8583Message,
     ) -> &'static str {
         resp.set_field(54, "000000000000");
@@ -223,7 +223,7 @@ impl AtmHost {
     async fn handle_payment(
         &self,
         _proc: &ProcessingCode,
-        _amount_cents: u64,
+        _amount_kurus: u64,
         resp: &mut Iso8583Message,
     ) -> &'static str {
         resp.set_field(54, "000000000000");

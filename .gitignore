@@ -1,0 +1,63 @@
+# =============================================================================
+# Rust / Cargo Build Artifacts
+# =============================================================================
+/target/
+
+# Cargo.lock:
+# - Commit Cargo.lock for binary/application repositories to ensure reproducible builds.
+# - Uncomment the line below if you turn this into a library-only crate.
+# Cargo.lock
+
+# =============================================================================
+# Environment, Secrets & Local Configuration
+# =============================================================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# =============================================================================
+# IDEs & Editors
+# =============================================================================
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.swp
+*.swo
+*~
+
+# =============================================================================
+# Operating System Files
+# =============================================================================
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# =============================================================================
+# Logs & Temporary Test Artifacts
+# =============================================================================
+*.log
+*.tmp
+*.bak
